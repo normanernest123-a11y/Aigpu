@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FinAI | On-Device AI Company</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .tagline {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        /* Status Card */
+        .status-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-loading {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-ready {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            transition: width 0.3s ease;
+        }
+        
+        /* Model Selector */
+        .model-selector {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .model-grid {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        
+        .model-btn {
+            background: #334155;
+            border: none;
+            color: #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .model-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .model-btn:hover:not(.active) {
+            background: #475569;
+        }
+        
+        /* Chat Card */
+        .chat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 8px;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .message.user .message-content {
+            background: #3b82f6;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.assistant .message-content {
+            background: #334155;
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.system .message-content {
+            background: #1e293b;
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .input-area input:focus {
+            border-color: #3b82f6;
+        }
+        
+        .input-area input:disabled {
+            opacity: 0.5;
+        }
+        
+        .send-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 0 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .send-btn:hover:not(:disabled) {
+            background: #2563eb;
+        }
+        
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .typing {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            padding: 8px 16px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+            font-size: 0.7rem;
+        }
+        
+        /* Model info */
+        .model-info {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 8px;
+        }
+        
+        @media (max-width: 600px) {
+            .container { padding: 20px 16px; }
+            .message-content { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⚡ FinAI</div>
+            <div class="tagline">AI that runs entirely on your device. Private. Free. Offline.</div>
+        </div>
+        
+        <!-- Status Card -->
+        <div class="status-card">
+            <div class="status-row">
+                <span>🧠 AI Status</span>
+                <span id="statusBadge" class="status-badge status-loading">Loading Model...</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div id="progressText" style="font-size: 0.7rem; color: #94a3b8; margin-top: 8px;">Initializing WebGPU...</div>
+        </div>
+        
+        <!-- Model Selector -->
+        <div class="model-selector">
+            <div style="font-weight: 600; margin-bottom: 12px;">🤖 Select AI Model</div>
+            <div class="model-grid">
+                <button class="model-btn active" data-model="TinyLlama-1.1B-Chat-v0.4-q4f32_1-MLC">⚡ TinyLlama (Fast)</button>
+                <button class="model-btn" data-model="Phi-3.5-mini-instruct-q4f16_1-MLC">🧠 Phi-3.5 (Smart)</button>
+                <button class="model-btn" data-model="Llama-3.2-1B-Instruct-q4f32_1-MLC">🦙 Llama 3.2 (Balanced)</button>
+            </div>
+            <div class="model-info">
+                ⚡ First load downloads ~500MB model (once). Cached permanently. Uses your phone's GPU via WebGPU [citation:2][citation:6].
+            </div>
+        </div>
+        
+        <!-- Chat Card -->
+        <div class="chat-card">
+            <div id="chatMessages" class="chat-messages">
+                <div class="message system">
+                    <div class="message-content">
+                        🤖 FinAI is ready! This AI runs 100% on your phone's GPU. No data leaves your device.
+                        <br><br>
+                        💡 <strong>Business Tip:</strong> This is your AI company. You can customize and sell this private AI to clients.
+                    </div>
+                </div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Ask me anything..." disabled>
+                <button id="sendBtn" class="send-btn" disabled>Send</button>
+            </div>
+            <div id="typingIndicator" class="typing" style="display: none;">🤖 FinAI is thinking...</div>
+        </div>
+        
+        <div class="footer">
+            <p>🔥 All processing uses your phone's GPU via WebGPU. Zero server costs. Maximum privacy.</p>
+            <p>© 2026 FinAI | Your On-Device AI Company</p>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "@mlc-ai/web-llm": "https://esm.run/@mlc-ai/web-llm@0.2.72"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as webllm from '@mlc-ai/web-llm';
+        
+        // ============================================================
+        // YOUR AI COMPANY - Runs entirely on user's device GPU
+        // ============================================================
+        
+        let engine = null;
+        let currentModel = 'TinyLlama-1.1B-Chat-v0.4-q4f32_1-MLC';
+        let isReady = false;
+        let messages = [];
+        
+        // DOM Elements
+        const statusBadge = document.getElementById('statusBadge');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const typingIndicator = document.getElementById('typingIndicator');
+        
+        // Model configurations
+        const modelConfigs = {
+            'TinyLlama-1.1B-Chat-v0.4-q4f32_1-MLC': {
+                name: 'TinyLlama 1.1B',
+                size: '~500MB',
+                speed: 'Very Fast',
+                quality: 'Good'
+            },
+            'Phi-3.5-mini-instruct-q4f16_1-MLC': {
+                name: 'Phi-3.5 Mini',
+                size: '~700MB',
+                speed: 'Fast',
+                quality: 'Better'
+            },
+            'Llama-3.2-1B-Instruct-q4f32_1-MLC': {
+                name: 'Llama 3.2 1B',
+                size: '~600MB',
+                speed: 'Fast',
+                quality: 'Balanced'
+            }
+        };
+        
+        // Business prompt - customize this for your AI company
+        const getSystemPrompt = () => {
+            return `You are FinAI, an AI assistant running 100% locally on the user's device. 
+            Your responses are private - no data ever leaves their device. 
+            You help with business advice, bookkeeping tips, receipt organization, and general questions.
+            Be helpful, concise, and professional. South African context preferred.
+            
+            Business value: You are a demonstration of what an on-device AI company can do.
+            The user can customize and sell this private AI to their own clients.`;
+        };
+        
+        // Initialize WebLLM Engine
+        async function initEngine() {
+            try {
+                updateStatus('loading', 'Initializing WebGPU...', 10);
+                
+                // Create engine with selected model
+                const initProgressCallback = (report) => {
+                    const percent = Math.floor(report.progress * 100);
+                    updateStatus('loading', `Downloading model: ${report.text || 'Loading...'}`, percent);
+                };
+                
+                engine = await webllm.CreateMLCEngine(currentModel, { 
+                    initProgressCallback: initProgressCallback 
+                });
+                
+                updateStatus('ready', 'AI Ready! Runs on your GPU', 100);
+                isReady = true;
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+                
+                // Add welcome message
+                addMessage('assistant', `✨ FinAI is ready! Ask me anything about business, bookkeeping, or AI.\n\n🚀 Pro tip: This AI runs entirely on your device. You can resell this private AI to your own clients!`);
+                
+            } catch (error) {
+                console.error('Failed to initialize engine:', error);
+                updateStatus('error', 'WebGPU not supported? Try Chrome/Edge', 0);
+                addMessage('system', `❌ Error: ${error.message}\n\nMake sure you're using Chrome or Edge browser with WebGPU support.`);
+            }
+        }
+        
+        function updateStatus(status, text, progress) {
+            if (status === 'loading') {
+                statusBadge.className = 'status-badge status-loading';
+                statusBadge.innerHTML = '⏳ ' + text;
+            } else if (status === 'ready') {
+                statusBadge.className = 'status-badge status-ready';
+                statusBadge.innerHTML = '✅ ' + text;
+            } else {
+                statusBadge.className = 'status-badge status-error';
+                statusBadge.innerHTML = '⚠️ ' + text;
+            }
+            progressFill.style.width = progress + '%';
+            progressText.innerText = text + (status === 'loading' ? ` (${progress}%)` : '');
+        }
+        
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Store message in history
+            messages.push({ role: role === 'user' ? 'user' : 'assistant', content: content });
+        }
+        
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text || !isReady) return;
+            
+            // Add user message to chat
+            addMessage('user', text);
+            userInput.value = '';
+            
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            sendBtn.disabled = true;
+            
+            try {
+                // Prepare messages with system prompt
+                const chatMessages = [
+                    { role: 'system', content: getSystemPrompt() },
+                    ...messages
+                ];
+                
+                // Generate response using WebLLM (runs on GPU) [citation:9]
+                const chunks = await engine.chat.completions.create({
+                    messages: chatMessages,
+                    stream: true,
+                    max_tokens: 512
+                });
+                
+                let reply = '';
+                let replyDiv = null;
+                
+                for await (const chunk of chunks) {
+                    const delta = chunk.choices[0]?.delta?.content || '';
+                    reply += delta;
+                    
+                    // Create or update message bubble
+                    if (!replyDiv) {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message assistant';
+                        replyDiv = document.createElement('div');
+                        replyDiv.className = 'message-content';
+                        messageDiv.appendChild(replyDiv);
+                        chatMessages.appendChild(messageDiv);
+                    }
+                    replyDiv.innerHTML = reply.replace(/\n/g, '<br>');
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+                
+                // Store assistant response
+                messages.push({ role: 'assistant', content: reply });
+                
+            } catch (error) {
+                console.error('Generation error:', error);
+                addMessage('system', `❌ Error: ${error.message}`);
+            } finally {
+                typingIndicator.style.display = 'none';
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+        
+        // Model switching
+        async function switchModel(modelId) {
+            if (isReady && engine) {
+                // Clean up old engine if needed
+                if (engine.chat && engine.chat.completions && engine.chat.completions.destroy) {
+                    await engine.chat.completions.destroy();
+                }
+            }
+            
+            currentModel = modelId;
+            isReady = false;
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+            messages = [];
+            
+            // Clear chat display
+            chatMessages.innerHTML = '';
+            
+            // Reinitialize with new model
+            await initEngine();
+        }
+        
+        // Event listeners
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && isReady && !sendBtn.disabled) {
+                sendMessage();
+            }
+        });
+        
+        sendBtn.addEventListener('click', sendMessage);
+        
+        // Model selector buttons
+        document.querySelectorAll('.model-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const modelId = btn.dataset.model;
+                if (modelId === currentModel) return;
+                
+                // Update active state
+                document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update status
+                statusBadge.innerHTML = '🔄 Switching model...';
+                progressFill.style.width = '0%';
+                progressText.innerText = 'Loading new model...';
+                
+                await switchModel(modelId);
+            });
+        });
+        
+        // Start the app
+        initEngine();
+    </script>
+</body>
+</html>
